@@ -39,7 +39,7 @@ Upon login, the dashboard presents:
   newest, brightest one at the outer end. Going back in time, jobs blend more
   and more into the background, so the past recedes into the distance like a
   tunnel, and as new jobs arrive the oldest drop out in the middle (green = success, red = failure,
-  yellow = not runnable (exit code 127), purple = exception (255), grey =
+  yellow = not runnable (exit code 127), dark red = exception (255), grey =
   waiting). The same widget appears on the home page, company,
   company+application, application, RunTemplate, jobs list, and status pages,
   scoped to the current context.
@@ -70,7 +70,9 @@ the whole web interface. From top to bottom it shows:
   (``company.php``). The summary, charts and
   queue always cover all companies you can access.
 - **Runs per day** and **Job history**: stacked bars of job states per day and
-  the job history spiral described above, with counts per state.
+  the job history spiral described above, with counts per state. Both use the
+  same colours: red for failures and dark red for exceptions (exit code 255),
+  so every failed job counted on a company card is also visible as an alarm.
 - **Scheduled jobs queue**: upcoming jobs grouped by day. Use the interval
   buttons (all, hourly, daily, weekly, monthly) and the text box to narrow the
   list without reloading. The queue refreshes every minute and shows only
