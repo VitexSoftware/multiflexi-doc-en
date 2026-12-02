@@ -61,8 +61,12 @@ Phase 2 — Dynamic Verification (Job Runtime)
 
 *Is the backing service actually reachable and the credential valid right now?*
 
-Immediately before starting a job, the executor calls ``checkAvailability()`` on
-every assigned credential's prototype. The result determines whether the job runs:
+Immediately before starting a job, the executor gets the availability of every
+assigned credential. A fresh result from the shared cache is reused; the prototype's
+``checkAvailability()`` runs only when the stored result has expired (see
+:ref:`credential-check-cache`). A job that finishes successfully records its
+credentials as available, so credentials in regular use are rarely probed at all.
+The result determines whether the job runs:
 
 .. list-table::
    :header-rows: 1
@@ -209,8 +213,9 @@ Web UI Indicators
 -----------------
 
 **RunTemplate configuration page**
-  Each requirement card shows a live availability badge after the credential
-  dropdown:
+  Each requirement card shows an availability badge after the credential
+  dropdown. The badge shows the cached result and its time in the tooltip.
+  Rendering the page does not contact the external service.
 
   - ✅ ``available`` — green
   - ⚠️ ``degraded`` — orange
@@ -223,7 +228,8 @@ Web UI Indicators
   **Check availability** button is shown below the form. The check contacts the
   external service, so it runs only when you click the button (a separate
   CSRF-protected request), never when the form is merely opened. The result is
-  shown as a universal availability panel (alert + optional details list).
+  shown as a universal availability panel (alert + optional details list) and
+  stored in the shared cache.
   Credential types with a dedicated UI helper (e.g. mServer) render their own
   availability section instead.
 

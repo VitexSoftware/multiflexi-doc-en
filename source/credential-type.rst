@@ -421,8 +421,10 @@ Each credential prototype can implement ``checkAvailability(): CredentialCheckRe
 The base class returns ``Unknown`` (do not block) so all existing credential types are
 backward compatible.
 
-When the executor picks up a job, it calls ``checkAvailability()`` on every assigned
-credential prototype. If any check returns a non-satisfied state, the job is not run:
+When the executor picks up a job, it asks for the availability of every assigned
+credential. The answer comes from a shared cache (see :ref:`credential-check-cache`);
+the prototype's ``checkAvailability()`` runs only when no fresh result is stored. If any
+result is a non-satisfied state, the job is not run:
 
 - ``Available`` — job proceeds.
 - ``Unknown`` — no check implemented; job proceeds (backward compatible).
@@ -462,16 +464,20 @@ Built-in Checks
    * - **Database Connection**
      - ``new PDO(dsn, user, pass)`` with 5 s timeout; auth errors → Misconfigured.
    * - **Mail (SMTP)**
-     - TCP connect to SMTP host:port via ``fsockopen`` (no message sent).
+     - Offline only: ``MAIL_DSN`` must parse and its host must resolve in DNS. No
+       connection to the mail server is opened (see the warning below). Use **Test SMTP
+       connection** in the credential form for an interactive banner/``EHLO``/``QUIT``
+       check.
    * - **VaultWarden**
      - Authentication via ``BitwardenServiceDelegate``; auth failure → Misconfigured.
 
 The Credential Configuration Form
 -----------------------------------
 
-The credential configuration form in the web UI also calls ``checkAvailability()`` and
-renders the result so administrators see the service status immediately after saving
-credentials — the same check the executor uses at runtime.
+The credential configuration form runs a fresh ``checkAvailability()`` only when you click
+**Check availability**. The result is shown in the form and also stored in the shared
+cache, so the executor and the RunTemplate badges use it until it expires. Opening the form
+or the RunTemplate page never contacts the external service.
 
 Implementing a Check in a Custom Prototype
 ------------------------------------------
@@ -516,9 +522,53 @@ Field values are read from ``$this->configFieldsInternal`` (or ``$this->configFi
 for prototypes that copy internal fields there) after the prototype has been loaded via
 ``load(int $credTypeId)``.
 
-The ``ttl`` value in ``CredentialCheckResult`` controls how long the executor caches the
-result per credential to avoid re-probing on rapid successive jobs (important for rate-limited
-APIs such as Fio Bank).
+The ``ttl`` value in ``CredentialCheckResult`` controls how long the result stays in the
+shared cache. During that time no caller (executor, housekeeper, Zabbix item, web UI)
+runs your check again. Return a long ``ttl`` for a healthy result and a short one for a
+transient failure.
+
+.. _credential-check-cache:
+
+Shared Cache and Passive Health
+-------------------------------
+
+Results are stored per credential in the ``credential_check`` table (added by
+``multiflexi-database`` 2.5.10) through ``MultiFlexi\CredentialAvailabilityCache``
+(``php-vitexsoftware-multiflexi-core`` 2.13.0):
+
+- **Active probe** (``source = probe``): the prototype's ``checkAvailability()`` result,
+  reused by every caller until ``checked_at + ttl``.
+- **Passive success** (``source = job``): when a job finishes with exit code ``0``, the
+  executor records each of its credentials as ``available`` for 15 minutes. A credential
+  that real jobs keep using successfully is therefore never probed at all.
+- A failed job does **not** mark its credentials unavailable. A non-zero exit code does
+  not say which credential, if any, was at fault.
+- The housekeeper's credential health duty checks each credential once per cycle, however
+  many RunTemplates share it.
+
+Without the table (database not yet migrated) every caller falls back to a live check,
+as in earlier versions.
+
+.. warning::
+
+    **Write checks that are polite to the remote service.** A check may run for many
+    credentials on many hosts. Follow these rules:
+
+    - Prefer offline validation: required fields, parsable URLs/DSNs, DNS resolution,
+      certificate expiry.
+    - When you must go online, use the protocol properly. Use the cheapest real request
+      the applications themselves make, and complete the exchange.
+    - Never open a bare TCP connection and close it without speaking the protocol.
+    - Never contact a mail exchanger (MX) on port 25.
+    - Treat HTTP ``429`` and ``Retry-After`` as ``unavailable`` with a matching ``ttl``.
+      Do not retry immediately.
+    - Do not repeat failing logins. Identity providers lock accounts and throttle clients
+      after repeated failures.
+
+    In 2026 the Mail check opened a bare connection to the SMTP port of the DSN host
+    before every job and on every page render. Pointed at a Microsoft 365 MX, this made
+    thousands of empty sessions a day. Microsoft treated them as address harvesting and
+    blocked the whole IP range for Outlook.com delivery.
 
 Credential Type page (web UI)
 -----------------------------
