@@ -108,6 +108,7 @@ Contents
    integrations/opentelemetry
    integrations/abraflexi
    integrations/pohoda
+   integrations/raiffeisenbank-webhook
    integrations/ansible
    integrations/kubernetes
    integrations/docker-executor
