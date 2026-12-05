@@ -106,6 +106,7 @@ Contents
 
    integrations/zabbix
    integrations/opentelemetry
+   integrations/llm
    integrations/abraflexi
    integrations/pohoda
    integrations/raiffeisenbank-webhook
