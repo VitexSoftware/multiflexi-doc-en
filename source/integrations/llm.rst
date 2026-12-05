@@ -10,8 +10,10 @@ report.
 
 .. note::
 
-   This guide describes the initial local 0.1.0 implementation. It does not
-   imply that a package has been published to either APT repository.
+   This guide describes the initial 0.1.0 implementation. The Trixie testing
+   package ``0.1.0.2~trixie`` has been published through Jenkins.
+   No production-repository release or deployment to an existing installation
+   has been performed.
 
 Applications
 ------------
@@ -336,3 +338,15 @@ Registering it in ``Foregin/ADD deb2repo`` schedules a repository rebuild after
 successful packaging builds. These are testing-repository pipelines, not a
 production release pipeline. Never use their dependencies to mix testing and
 production packages on a deployed host.
+
+Build 2 passed all 34 tests and the package installation test. Its successful
+upstream ``ADD deb2repo`` build published
+``multiflexi-llm_0.1.0.2~trixie_all.deb`` to the testing repository.
+On a Trixie host that already uses that repository, install it with:
+
+.. code-block:: bash
+
+   sudo apt update
+   sudo apt install multiflexi-llm
+
+Do not add the testing repository to a host that uses production packages.
