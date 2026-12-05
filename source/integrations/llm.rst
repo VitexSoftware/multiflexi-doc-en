@@ -305,3 +305,28 @@ installing the package:
 Do not mix production and testing packages. Publish the new package and any
 missing dependencies into the same APT repository already used by the target
 host. This implementation does not change any deployed installation.
+
+Jenkins packaging pipeline
+--------------------------
+
+The package's ``debian/Jenkinsfile`` follows the canonical BuildImages test
+template. The initial build matrix contains Debian 13 (Trixie) only.
+The Trixie build image supplies PHPUnit 11 and its configured testing
+repository supplies Opis JSON Schema and MultiFlexi core.
+The application's 34 tests also pass with Trixie's PHP 8.4.
+Older suites are not enabled because the build requires PHPUnit 10 or newer.
+Forky remains disabled.
+
+The pipeline uses node-local checkout, mirror and build directories to avoid
+cross-agent collisions on the shared Network File System (NFS) workspace.
+It retains the global build blocker for repository rebuilds, installs the
+single produced package without special ordering, and archives build artifacts.
+It follows the template's Aptly publication step.
+
+The SCM job is configured to use ``Foregin/multiflexi-llm``, the
+``VitexSoftware/multiflexi-llm`` repository, its ``main`` branch and
+``debian/Jenkinsfile``. GitHub push events trigger builds.
+Registering it in ``Foregin/ADD deb2repo`` schedules a repository rebuild after
+successful packaging builds. These are testing-repository pipelines, not a
+production release pipeline. Never use their dependencies to mix testing and
+production packages on a deployed host.
