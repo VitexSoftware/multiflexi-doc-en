@@ -322,6 +322,12 @@ cross-agent collisions on the shared Network File System (NFS) workspace.
 It retains the global build blocker for repository rebuilds, installs the
 single produced package without special ordering, and archives build artifacts.
 It follows the template's Aptly publication step.
+Unlike the template's ``debuild-pbuilder`` wrapper, it installs build
+dependencies with ``apt-get build-dep .`` and invokes ``debuild`` directly.
+This avoids an aptitude resolver loop around the versioned ``php-cli``
+dependency when a concrete PHP CLI provider is already installed.
+The dependencies remain unchanged. The dependency/build step has a
+20-minute Jenkins timeout.
 
 The SCM job is configured to use ``Foregin/multiflexi-llm``, the
 ``VitexSoftware/multiflexi-llm`` repository, its ``main`` branch and
