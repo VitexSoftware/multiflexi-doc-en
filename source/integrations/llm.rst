@@ -3,7 +3,7 @@
 OpenAI-Compatible LLM Integration
 =================================
 
-``multiflexi-llm`` processes a file through an OpenAI-compatible large language
+``multiflexi-llm`` runs a prompt or processes a file through an OpenAI-compatible large language
 model (LLM). You choose the model endpoint and instructions in a RunTemplate.
 The application saves the answer as an artifact and writes a separate execution
 report.
@@ -21,8 +21,9 @@ Applications
 The package includes two application definitions:
 
 **LLM File Processor**
-   Process a UTF-8 text or JSON file using your own instructions. You can
-   summarize, classify, translate, or extract structured data.
+   Run a saved user prompt without a file, or process a UTF-8 text or JSON file
+   using your own instructions. You can summarize, classify, translate, or
+   extract structured data.
 
 **LLM Operations Summary**
    Generate Czech recommendations from an explicitly supplied job/task export.
@@ -98,11 +99,14 @@ Configuration
      - Empty
      - Published model ID; required when more than one model is listed.
    * - ``LLM_SYSTEM_PROMPT``
-     - Required
-     - Instructions, at most 64 KiB. The operations app supplies a default.
+     - Required for file-only jobs
+     - System instructions, at most 64 KiB. The operations app supplies a default.
+   * - ``LLM_PROMPT``
+     - Empty
+     - Default user request saved in the RunTemplate, at most 64 KiB.
    * - ``INPUT_FILE``
-     - Required
-     - Nonempty UTF-8 text or JSON file, at most 1 MiB.
+     - Optional with ``LLM_PROMPT`` in generic mode
+     - Nonempty UTF-8 text or JSON file, at most 1 MiB. Always required for operations summaries.
    * - ``LLM_TEMPERATURE``
      - ``0.2``
      - Number from 0 to 2.
@@ -146,6 +150,7 @@ This complete example uses only bundled synthetic data:
    export LLM_API_KEY=''
    export LLM_MODEL=''
    export LLM_SYSTEM_PROMPT='Summarize the supplied synthetic jobs in Czech.'
+   export LLM_PROMPT=''
    export INPUT_FILE="$PWD/examples/operations.json"
    export LLM_TEMPERATURE=0.2
    export LLM_MAX_TOKENS=2048
@@ -155,6 +160,27 @@ This complete example uses only bundled synthetic data:
    export OUTPUT_FILE="$PWD/build/pilot/llm-output.json"
    export RESULT_FILE="$PWD/build/pilot/llm-report.json"
    php bin/multiflexi-llm
+
+Save your default request in the RunTemplate's ``LLM_PROMPT`` field.
+It is a user message and does not replace ``LLM_SYSTEM_PROMPT``.
+If you provide both a prompt and ``INPUT_FILE``, the processor sends the
+request and labelled source document as separate user messages.
+Leaving ``LLM_PROMPT`` empty preserves existing file-based processing.
+The operations application still requires its export and validates source Job IDs.
+
+You can run the generic processor without a source file. If you omit
+``LLM_SYSTEM_PROMPT`` with a user prompt, it uses the built-in instruction
+to respond clearly and accurately:
+
+.. code-block:: bash
+
+   mkdir -m 700 -p build/pilot
+   env LLM_BASE_URL=http://10.11.182.105:8080/v1 \
+     LLM_PROMPT='Describe three practical uses of LLMs in MultiFlexi.' \
+     LLM_SYSTEM_PROMPT='' INPUT_FILE='' OUTPUT_SCHEMA_FILE='' \
+     LLM_RESPONSE_FORMAT=text OUTPUT_FILE="$PWD/build/pilot/llm-output.txt" \
+     RESULT_FILE="$PWD/build/pilot/llm-report.json" \
+     php bin/multiflexi-llm
 
 For the full operations pilot, use the bundled helper from the project root.
 It applies the operations application's default instructions and always uses
