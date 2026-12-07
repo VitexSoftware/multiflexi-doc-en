@@ -8,6 +8,16 @@ event processor (``multiflexi-eventor``) turns the events into jobs. A payment c
 imported into your accounting system minutes after it arrives, instead of at the next
 scheduled run.
 
+.. note::
+
+   **Testing phase.** The integration exists and is being tested against the RB Premium
+   API. The ``rb-webhook-acceptor`` packages and the ``php-vitexsoftware-rbczpremiumapi``
+   1.7 library it requires are published only in the testing repository
+   ``repo.vitexsoftware.com``. They are not yet available in the production repository
+   ``repo.multiflexi.eu``. Do not mix packages from the two repositories on one host.
+   Commands and configuration described here may still change before the production
+   release.
+
 How it works
 ------------
 
