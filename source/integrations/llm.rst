@@ -277,6 +277,12 @@ Successful checks use a 300-second TTL; transient failures use 60 seconds.
      - Derived aggregate URL
      - Optional full aggregate URI on the same rack, including a signed token.
        This password field is secret.
+   * - ``MCPRACK_PRESET``
+     - Empty
+     - Optional MCPRack preset id. The agent then uses the preset's own
+       aggregate (``/proxy/mcp/aggregate/p/<id>``), which serves only the
+       preset's servers that your rack account has selected. Use it to keep
+       the tool inventory small. See :ref:`llm-mcprack-presets`.
    * - ``MCPRACK_ALLOW_INSECURE``
      - ``0``
      - Require HTTPS or loopback. Set ``1`` only for a trusted private HTTP rack.
@@ -322,10 +328,32 @@ rack account. It produces one of two forms, and the agent accepts both:
        access token. Leave ``MCPRACK_MCP_URL`` empty.
 
 ``MCPRACK_MCP_URL`` must be exactly ``MCPRACK_BASE_URL`` followed by
-``/proxy/mcp/aggregate`` and at most one token segment. Any other URL is
+``/proxy/mcp/aggregate``, at most one token segment and optionally a preset
+(``/p/<id>``). Any other URL is
 rejected so that a token is never sent to a different server. Set
 ``MCPRACK_BASE_URL`` to the same public address that MCPRack uses in the URLs
 it generates (its ``PUBLIC_BASE_URL``), including any path prefix.
+
+.. _llm-mcprack-presets:
+
+Use an MCPRack preset
+~~~~~~~~~~~~~~~~~~~~~
+
+The full aggregate serves every server your rack account has selected. Its
+inventory can exceed the agent's limit of 256 tools. A preset is a named
+subset of servers with its own aggregate URL. Define it in the MCPRack web
+chat, or let a rack administrator define it:
+
+.. code-block:: bash
+
+   mcprack user preset set vitex "Morning briefing" \
+       --server mcp-server-redmine --server mcp-server-zabbix --server mcp-server-datetime
+   mcprack user preset list vitex
+
+Set ``MCPRACK_PRESET`` to the id that ``preset list`` prints. With a signed
+path token, append ``/p/<id>`` to ``MCPRACK_MCP_URL`` instead. Do not set the
+preset in both places. Tool names are the same as in the full aggregate, so
+``MCPRACK_ALLOWED_TOOLS`` does not change.
 
 A signed path token stops working when MCPRack limits its age with
 ``PROXY_TOKEN_MAX_AGE_SECONDS``, or when the rack account's tokens are
