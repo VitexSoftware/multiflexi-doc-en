@@ -90,7 +90,9 @@ one company:
 - **Applications**: one compact tile per assigned application showing the exit
   code of its last job (click it to open that job), a spinner while it runs and
   an hourglass when another run is waiting. Click the name to open the
-  application in this company.
+  application in this company. Application names and descriptions (here and
+  in *Recent jobs* below) are shown in the language of the interface when the
+  application definition provides that translation, otherwise in English.
   Above the tiles, tag buttons (``AbraFlexi``, ``RaiffeisenBank``, ``Mail`` and
   so on, with the number of applications) filter the tiles by the application
   tags that the activation wizard uses. One click shows only that tag, a second
