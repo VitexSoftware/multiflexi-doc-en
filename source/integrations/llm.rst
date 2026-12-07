@@ -287,11 +287,16 @@ Successful checks use a 300-second TTL; transient failures use 60 seconds.
    * - ``MCPRACK_ALLOWED_TOOLS``
      - Required
      - Nonempty JSON array of exact aggregate tool names. No wildcards.
-       Listing a tool authorizes unattended execution. Up to 128 names; each
+       Listing a tool authorizes unattended execution. Up to 256 names; each
        name has 1 to 64 letters, digits, ``_`` or ``-``.
    * - ``MCPRACK_MAX_TOOL_CALLS``
      - ``8``
      - Total tool-call budget per job, from 1 to 64.
+   * - ``MCPRACK_TOOL_ERRORS``
+     - ``fail``
+     - ``fail`` stops the job (exit 65) on a tool error or a result over 64 KiB.
+       ``report`` returns the error to the LLM as the tool result and the agent
+       continues. Tools are never retried.
 
 Use the MCPRack aggregate URL
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -401,7 +406,7 @@ locally spawned stdio servers.
 
 The transport supports Streamable HTTP MCP 2025-06-18 and 2025-03-26,
 session headers, JSON and Server-Sent Events (SSE), and paginated tool lists.
-Limits are 128 inventory tools, 16 pages, 64 KiB per argument/result,
+Limits are 256 inventory tools, 16 pages, 64 KiB per argument/result,
 1 MiB serialized messages plus tool definitions, and 8 MiB per HTTP response.
 Repeated call IDs and identical normalized requests fail.
 The client does not reconnect or automatically replay tool calls.
@@ -418,9 +423,12 @@ The client does not reconnect or automatically replay tool calls.
 Transient errors before any tool submission return retryable exit code 75.
 After submission, transient errors return non-retryable 65 because the tool
 may already have executed. Review the rack and backend before rerunning.
-Tool errors, disallowed calls and budget exhaustion also return 65.
+Disallowed calls and budget exhaustion also return 65. Tool errors and
+oversized results return 65 unless ``MCPRACK_TOOL_ERRORS=report``. In that
+mode, the LLM receives the error as the tool result and can report the
+source as unavailable. The call still counts toward the budget.
 Successful reports sum available usage across completions and include
-``tool_calls`` and ``llm_requests``. They do not contain tool data or credentials.
+``tool_calls``, ``tool_errors`` and ``llm_requests``. They do not contain tool data or credentials.
 
 Exit codes and retries
 ----------------------
