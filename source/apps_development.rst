@@ -105,7 +105,10 @@ Each entry under ``environment`` describes a single configuration option:
 * **type** — Value type (``string``, ``integer``, ``float``, ``bool``,
   ``email``, ``url``, ``file-path``, ``password``, ``text`` …)
 * **description** — Localized help text
-* **defval** — Default value
+* **defval** — Default value. MultiFlexi stores it in ``conffield.defval``,
+  which holds at most 256 characters; a longer value makes the import fail.
+  Keep long defaults, such as prompts, in the application and leave the
+  field empty.
 * **required** — Whether the option must be set
 * **category** — Group the option belongs to. One of ``API``, ``Database``,
   ``Behavior``, ``Security`` or ``Other``. MultiFlexi stores the category with

@@ -106,7 +106,8 @@ Configuration
      - Published model ID; required when more than one model is listed.
    * - ``LLM_SYSTEM_PROMPT``
      - Required for file-only jobs
-     - System instructions, at most 64 KiB. The operations app supplies a default.
+     - System instructions, at most 64 KiB. When empty, the operations app uses
+       its built-in summary instructions.
    * - ``LLM_PROMPT``
      - Empty
      - Default user request saved in the RunTemplate, at most 64 KiB.
