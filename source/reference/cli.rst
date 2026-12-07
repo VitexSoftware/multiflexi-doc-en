@@ -409,6 +409,7 @@ Manage run templates (list, get, create, update, delete, schedule, and credentia
     multiflexi-cli run-template:delete --id=<id>
     multiflexi-cli run-template:schedule --id=<id> [options]
     multiflexi-cli run-template:assign-credential --id=<id> --credential_id=<id> [options]
+    multiflexi-cli run-template:assign-credential --id=<id> --auto [--requirement=<prototype>]... [options]
     multiflexi-cli run-template:unassign-credential --id=<id> --credential_id=<id> [options]
     multiflexi-cli run-template:list-credentials --id=<id> [options]
 
@@ -478,6 +479,12 @@ Examples:
 
     # Assign a credential to a run template:
     multiflexi-cli run-template:assign-credential --id=5 --credential_id=12
+
+    # Assign credentials automatically from the application's requirements.
+    # Fails (non-zero exit, nothing assigned) when a requirement has no
+    # credential or more than one candidate in the company:
+    multiflexi-cli run-template:assign-credential --id=5 --auto
+    multiflexi-cli run-template:assign-credential --id=5 --auto --requirement=AbraFlexi
 
     # Remove a credential assignment from a run template:
     multiflexi-cli run-template:unassign-credential --id=5 --credential_id=12

@@ -244,6 +244,25 @@ Quick Start Guide
        active: true
        interv: "@daily"
 
+**Assign credentials from application requirements**
+
+Instead of giving a credential id, let the run template pick the credential
+that provides what the application requires (for example ``AbraFlexi``).
+The company must have exactly one credential for each requirement. If a
+requirement has no credential, or more than one, the task fails and nothing is
+assigned.
+
+.. code-block:: yaml
+
+   - name: Run template with automatically assigned credentials
+     vitexus.multiflexi.runtemplate:
+       state: present
+       name: "AbraFlexi import"
+       app_uuid: "78fa718c-7ca2-4a38-840e-8e5f0db06432"
+       company: "DEMO"
+       auto_credentials: true            # all requirements of the application
+       # credential_requirements: [AbraFlexi]   # or only selected ones
+
 Example Playbooks
 -----------------
 
