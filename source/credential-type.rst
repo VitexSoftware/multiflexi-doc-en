@@ -454,7 +454,13 @@ Built-in Checks
      - Token presence + host reachability of ``fioapi.fio.cz`` (no token-scoped call —
        avoids the 30 s rate limit and cursor side effect).
    * - **Raiffeisen Bank**
-     - Certificate readability + ``openssl_pkcs12_read`` + rate-limit budget file.
+     - Offline: client ID set, certificate opens with ``CERT_PASS``, not expired
+       (expiry within 30 days is reported). Online: one account-list call over mTLS
+       with the same library the applications use (``php-vitexsoftware-rbczpremiumapi``).
+       HTTP 401/403 → Misconfigured with the bank's reason, e.g.
+       ``Certificate is blocked``. API outage or network error → Unavailable.
+       An exhausted daily rate budget skips the online call. The certificate's public
+       metadata is stored with the result (see :ref:`credential-check-secrets`).
    * - **Czech Data Box (Datovka)**
      - Authenticates via ``getSimpleApi()->getDataBoxInfo()`` (login/password or
        certificate). Auth rejected → Misconfigured; SOAP/network failure →
@@ -548,6 +554,54 @@ Results are stored per credential in the ``credential_check`` table (added by
 
 Without the table (database not yet migrated) every caller falls back to a live check,
 as in earlier versions.
+
+.. _credential-check-secrets:
+
+Secrets and the web UI
+~~~~~~~~~~~~~~~~~~~~~~
+
+Some checks need secret material, for example the Raiffeisen Bank ``.p12``
+certificate in ``/var/lib/multiflexi/secrets/``. That file belongs to the
+``multiflexi`` user. The web UI runs as ``www-data`` and must not be able to read it.
+
+- The check runs in the executor and in ``multiflexi-housekeeper``. Both run as the
+  ``multiflexi`` user.
+- The check stores only public metadata with its result: subject, issuer, serial
+  number and validity. It stores them as ``cert_*`` keys in ``credential_check.details``.
+  The private key and the password are never stored.
+- The credential page renders the certificate panel from the stored result. It never
+  opens the certificate.
+- Certificate files are read only from the directories in ``MULTIFLEXI_SECRETS_DIRS``.
+  The default is ``/var/lib/multiflexi/secrets``. Symbolic links are resolved first.
+  The credential form lets users enter any path, but the check runs with more
+  privileges. For a path outside these directories the check therefore does not reveal
+  whether the file exists.
+- A process that cannot read the secret gets the ``Unknown`` state. So does a path
+  outside the allowed directories. ``Unknown`` is not stored and does not block jobs.
+  A missing file inside an allowed directory, or a wrong password, is ``Misconfigured``.
+- When the **Check availability** button gets ``Unknown``, the stored result is
+  expired. The next background check then verifies the credential again.
+
+Keep the certificate readable by its owner only:
+
+.. code-block:: bash
+
+    sudo chown multiflexi:multiflexi /var/lib/multiflexi/secrets/*.p12
+    sudo chmod 600 /var/lib/multiflexi/secrets/*.p12
+
+.. note::
+
+    Raiffeisenbank blocks API certificates automatically every year. The holder unblocks
+    them in Internet Banking. A blocked certificate is still a valid X.509 certificate.
+    Only the online check detects the block.
+
+For developers: obtain the secret through ``MultiFlexi\Security\SecretSource``
+(today ``FileSecretSource``). Build the metadata with
+``MultiFlexi\Security\CertificateInfo::fromBlob()`` and pass ``toDetails()`` as the
+result's details. Catch ``SecretUnavailableException``: return ``Unknown`` when
+``isAccessDenied()`` is true and ``Misconfigured`` otherwise. Other secret backends,
+such as an encrypted field or Vaultwarden, can then be added without changing the
+check or the UI.
 
 .. warning::
 

@@ -26,6 +26,19 @@ Database Settings
 - **DB_USERNAME**: Database user name.
 - **DB_PASSWORD**: Database password.
 
+Credential secrets
+~~~~~~~~~~~~~~~~~~
+
+- **MULTIFLEXI_SECRETS_DIRS**: Directories from which credential availability checks
+  may read secret files such as certificates (``CERT_FILE``). Separate several
+  directories with colons. The default is ``/var/lib/multiflexi/secrets``. For a file
+  outside these directories the check reports ``Unknown`` and does not block jobs. See
+  :ref:`credential-check-secrets`.
+
+  .. code-block:: bash
+
+      MULTIFLEXI_SECRETS_DIRS=/var/lib/multiflexi/secrets:/srv/certificates
+
 Timezone
 ~~~~~~~~
 
