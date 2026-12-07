@@ -12,8 +12,8 @@ project = 'MultiFlexi'
 copyright = '2024-2026, VitexSoftware'
 author = 'Vitex'
 
-release = '2.3.0'
-version = '2.3.0'
+release = '2.4.0'
+version = '2.4.0'
 
 # -- General configuration
 
