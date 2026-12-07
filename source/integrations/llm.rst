@@ -287,10 +287,49 @@ Successful checks use a 300-second TTL; transient failures use 60 seconds.
    * - ``MCPRACK_ALLOWED_TOOLS``
      - Required
      - Nonempty JSON array of exact aggregate tool names. No wildcards.
-       Listing a tool authorizes unattended execution.
+       Listing a tool authorizes unattended execution. Up to 128 names; each
+       name has 1 to 64 letters, digits, ``_`` or ``-``.
    * - ``MCPRACK_MAX_TOOL_CALLS``
      - ``8``
      - Total tool-call budget per job, from 1 to 64.
+
+Use the MCPRack aggregate URL
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MCPRack shows one aggregate URL that combines every server selected for your
+rack account. It produces one of two forms, and the agent accepts both:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 45 55
+
+   * - URL shown by MCPRack
+     - Agent configuration
+   * - ``https://rack.example.org/proxy/mcp/aggregate/<signed-token>``
+       (default when OAuth is off)
+     - Set ``MCPRACK_BASE_URL`` to ``https://rack.example.org`` and
+       ``MCPRACK_MCP_URL`` to the full URL. ``MCPRACK_TOKEN`` can stay empty
+       because the signed path authenticates the request.
+   * - ``https://rack.example.org/proxy/mcp/aggregate``
+       (OAuth on, or a Bearer configuration)
+     - Set ``MCPRACK_BASE_URL`` to ``https://rack.example.org`` and
+       ``MCPRACK_TOKEN`` to an API token with ``proxy:access`` or an OAuth
+       access token. Leave ``MCPRACK_MCP_URL`` empty.
+
+``MCPRACK_MCP_URL`` must be exactly ``MCPRACK_BASE_URL`` followed by
+``/proxy/mcp/aggregate`` and at most one token segment. Any other URL is
+rejected so that a token is never sent to a different server. Set
+``MCPRACK_BASE_URL`` to the same public address that MCPRack uses in the URLs
+it generates (its ``PUBLIC_BASE_URL``), including any path prefix.
+
+A signed path token stops working when MCPRack limits its age with
+``PROXY_TOKEN_MAX_AGE_SECONDS``, or when the rack account's tokens are
+revoked. A RunTemplate that stores such a URL then fails until you paste a
+new one. For long-running scheduled jobs, prefer a Bearer API token.
+
+Copy tool names into ``MCPRACK_ALLOWED_TOOLS`` exactly as the aggregate
+lists them, including the server prefix that MCPRack assigns. A tool whose
+prefixed name is longer than 64 characters cannot be allowlisted.
 
 Authentication and LLM discovery
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
