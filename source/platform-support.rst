@@ -184,5 +184,10 @@ team, not resolved here:
   ``php-jalismrs-bitwarden`` itself stopped publishing for Bookworm on
   2026-07-12. Effectively ``multiflexi-vaultwarden`` is Trixie/Noble
   only until a Bookworm-compatible Symfony backport exists.
+- ``multiflexi-web5``'s ``debian/Jenkinsfile`` no longer builds for
+  ``ubuntu:resolute`` (removed 2026-12-09). ``repo.vitexsoftware.com``
+  publishes no ``dists/resolute/main/binary-arm64`` index, so the Test stage
+  failed with a 404 and blocked the ``Publish to Aptly`` stage for every
+  other distro. ``debian/Jenkinsfile.release`` is unchanged.
 
 See the audit artifact for full detail.
