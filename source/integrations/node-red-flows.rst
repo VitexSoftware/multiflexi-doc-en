@@ -96,13 +96,40 @@ API
 Method  Path
 ======= ===========================================
 POST    ``/flow/`` — upsert from Deploy (new version)
-GET     ``/flows.{suffix}`` — list flows
+GET     ``/flows.{suffix}`` — list flows (``?nodered_tab_id=`` filters one tab)
 GET     ``/flow/{flowId}.{suffix}`` — flow + nodes/wires
 GET     ``/flow/{flowId}/runs.{suffix}`` — run history
+POST    ``/flow/{flowId}/run.{suffix}`` — start manually (optional body ``{"payload": {}, "node": "<id>"}``)
+POST    ``/flow/{flowId}/enable.{suffix}``, ``/flow/{flowId}/disable.{suffix}``
+GET     ``/flow-run/{flowRunId}.{suffix}`` — run with its steps and jobs
 POST    ``/flow-run/{flowRunId}/cancel.{suffix}``
+GET     ``/nodered/catalog.{suffix}`` — companies, RunTemplates with the data contract of their application
 ======= ===========================================
 
 Manual sync from the editor: ``POST /multiflexi/flow/sync`` (Node-RED admin).
+
+Access control
+~~~~~~~~~~~~~~
+
+Users with the ``admin`` or ``super_admin`` role see all flows. Other users see
+and change only flows of companies they are assigned to; flows without a
+company are admin-only. Deploy is rejected with ``403`` when the graph uses a
+RunTemplate of a company the user cannot access, and with ``400`` when a
+RunTemplate does not exist or is inactive. The flow ``company_id`` is taken from
+its RunTemplates when they all belong to one company. A manual start returns
+``202`` with ``flow_run_id``, or ``409`` when the flow is disabled or has no
+node to start from.
+
+Map node and the data contract
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The ``multiflexi-map`` editor takes the source and target RunTemplates from the
+nodes wired before and after it. It offers what the source application
+``produces`` (whole file or a declared field, plus ``exitcode`` and ``job_id``)
+and pairs it with what the target application ``consumes`` or declares as
+environment keys. The catalog returns ``produces``, ``consumes``, ``environment``
+and ``exitcodes`` for each RunTemplate. The mapping is saved with the flow;
+the node no longer writes ``event_rule`` rows.
 
 Forward-compatible schema
 -------------------------
