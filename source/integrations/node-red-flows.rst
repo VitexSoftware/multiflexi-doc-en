@@ -108,6 +108,23 @@ GET     ``/nodered/catalog.{suffix}`` — companies, RunTemplates with the data 
 
 Manual sync from the editor: ``POST /multiflexi/flow/sync`` (Node-RED admin).
 
+Editor behaviour
+~~~~~~~~~~~~~~~~
+
+* Deploy syncs every tab that holds MultiFlexi nodes. A tab that was deleted, or
+  no longer holds any MultiFlexi node, disables its flow in MultiFlexi.
+* A rejected tab does not stop the others. Errors and warnings (no RunTemplate
+  selected, no trigger, wire to a node MultiFlexi does not execute, cycle) appear
+  as an editor notification.
+* Nodes show the newest run: job number and exit code, green for exit code 0,
+  red for failure (refreshed every 10 seconds).
+* Action ``multiflexi:run-flow`` starts the flow of the active tab manually.
+  Bind it to a key or use the command palette. Admin endpoints:
+  ``GET /multiflexi/flow/status``, ``GET /multiflexi/flow/run-status/{id}``,
+  ``POST /multiflexi/flow/run``.
+* The example ``examples/pipeline-a-map-b.flow.json`` shows RT A (trigger) →
+  map → RT B on success and RT C on failure.
+
 Access control
 ~~~~~~~~~~~~~~
 
