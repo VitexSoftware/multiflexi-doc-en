@@ -17,7 +17,8 @@ Architecture
 5. ``FlowInterpreter`` advances steps: schedule jobs, wait for completion,
    apply ``env_mapping``, branch on ``switch``, honour ``delay``.
 
-Legacy pairwise ``event_rule`` A→B chaining still works beside flows.
+Legacy pairwise ``event_rule`` A→B chaining still works beside flows. It is
+being replaced by flows: see :doc:`../concepts/job-chaining`.
 
 Executable node catalog
 -----------------------
@@ -31,6 +32,55 @@ Only these node types are stored and executed (capability ``1.0.0``):
 Other Node-RED palette nodes are ignored or rejected on Deploy so the graph
 cannot silently fail at runtime. Arbitrary ``function`` / ``http request``
 nodes are out of scope for the PHP interpreter.
+
+How a flow starts
+-----------------
+
+A flow starts in one of three ways:
+
+* **Webhook change** — a ``multiflexi-event`` node matches an event
+  (for example AbraFlexi ``banka/create``).
+* **Job finished** — tick **Trigger** on a ``multiflexi-runtemplate`` node.
+  The node then does not schedule the RunTemplate. Instead, a flow run starts
+  every time a job of that RunTemplate finishes outside of a flow. The node
+  emits the job result on its outputs like a normal step. Jobs started by a
+  flow never trigger a flow, so a flow cannot start itself.
+  The eventor scans for finished jobs each cycle and keeps its position in
+  ``/var/lib/multiflexi-eventor/last_flow_trigger_job``
+  (override with ``FLOW_TRIGGER_STATE_FILE``). On first start it begins at the
+  newest job, so history is not replayed.
+* **Manual** — start the flow by hand with the flow API (see below).
+
+RunTemplate node outputs and exit codes
+---------------------------------------
+
+A ``multiflexi-runtemplate`` node has two outputs:
+
+======= ==============================================
+Output  Used when
+======= ==============================================
+0       the job finished with exit code ``0`` (success)
+1       the job finished with any other exit code, or none
+======= ==============================================
+
+The message carries ``meta.exitcode``, ``meta.job_id`` and ``payload.exitcode``
+in both cases. Wire only output 0 to continue on success. Use output 1 for
+error handling. Flows with a single wired output keep working.
+
+Switch node
+-----------
+
+The ``switch`` node follows the Node-RED rules, so a diagram behaves the same in
+the editor and in the eventor. Supported rule types: ``==``, ``!=``, ``<``,
+``<=``, ``>``, ``>=``, ``between``, ``contains``, ``matches regex``, ``is true``,
+``is false``, ``is null``, ``is not null``, ``is empty``, ``is not empty``,
+``is of type`` and ``otherwise``. With *check all rules* every matching rule
+fires. Otherwise evaluation stops at the first match. The JSONata, ``head``,
+``tail`` and ``index`` rules are not supported and never match.
+
+The default property ``msg.payload`` resolves to the **exit code** when the
+message comes from a job. To test other data, set the property to
+``produced.<name>``, ``payload.<key>``, ``meta.<key>`` or ``env.<key>``.
 
 Design-only RunTemplate nodes
 -----------------------------
