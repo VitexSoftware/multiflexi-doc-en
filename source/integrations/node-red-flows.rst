@@ -125,6 +125,30 @@ Editor behaviour
 * The example ``examples/pipeline-a-map-b.flow.json`` shows RT A (trigger) →
   map → RT B on success and RT C on failure.
 
+Flows in the MultiFlexi UI
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The web interface (``multiflexi-web5`` and ``multiflexi-web``) shows flows
+without Node-RED:
+
+* **Flows** (menu *Events → Flows*, ``flows.php``) lists the flows you may
+  see, with the state of the newest run. Administrators see all flows; other
+  users see flows of their companies.
+* **Flow detail** (``flow.php?id=N``) shows a read-only graph, the recent runs
+  and the steps of the selected run. Nodes are coloured by step status. You can
+  enable or disable the flow, start a run (**Run now**) and cancel a running
+  run. The graph is drawn from the node coordinates stored on Deploy.
+* **Job detail** shows "Started by flow …", "Received data from job #N" and
+  "Triggered jobs", taken from ``job.flow_run_id`` and ``job.source_job_id``.
+* **RunTemplate detail** shows the flows the RunTemplate is part of, with its
+  predecessors and successors and whether it is a trigger.
+
+``multiflexi-tui`` lists ``source_job_id`` (*From job*) and ``flow_run_id``
+(*Flow run*) in the job list.
+
+The panels are hidden when a job or RunTemplate has no flow relation, or when
+the flow tables are not present.
+
 Access control
 ~~~~~~~~~~~~~~
 
