@@ -355,6 +355,14 @@ authenticates against the MultiFlexi API and the webhook feed.
 
 .. _chaining-caveats:
 
+Migration to Flows
+------------------
+
+Job-chaining rules can be converted to Node-RED flows with
+``multiflexi-cli flow:migrate-event-rules`` (dry run by default, ``--apply`` to
+create flows and disable the rules). See :doc:`/integrations/node-red-flows`.
+Rules that rely on fan-out stay as event rules, because flows do not fan out.
+
 Constraints and Caveats
 ------------------------
 

@@ -125,6 +125,38 @@ Editor behaviour
 * The example ``examples/pipeline-a-map-b.flow.json`` shows RT A (trigger) →
   map → RT B on success and RT C on failure.
 
+Migrating event rules to flows
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Job-chaining event rules (``event_rule`` rows with a source RunTemplate) can be
+converted to flows, so they become visible and editable in Node-RED:
+
+.. code-block:: bash
+
+   multiflexi-cli flow:migrate-event-rules            # dry run, only reports
+   multiflexi-cli flow:migrate-event-rules --apply    # create flows, disable rules
+
+Each rule becomes a flow with the tab id ``migrated-event-rule-<id>``:
+RunTemplate A (trigger) → ``multiflexi-map`` (the rule's ``env_mapping``) →
+RunTemplate B. The original rule is disabled, not deleted, so it can be
+re-enabled. The command is idempotent; a rule whose flow already exists is
+reported as ``exists``. Always run the dry run first on production hosts.
+
+.. warning::
+
+   Event-rule chaining supports fan-out (a list-valued selector starts one
+   target job per element). Flows do not. Keep fan-out rules as event rules;
+   ``multiflexi-eventor`` continues to process every rule that is still enabled.
+
+Importing a stored flow into Node-RED
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Run the editor action ``multiflexi:import-flow`` (command palette, or bind a
+key), pick a flow and review it. The nodes are added to the workspace; press
+Deploy to store them as a Node-RED-owned flow. The editor action uses
+``GET /flow/{id}/nodered.json``, which returns the flow in Node-RED import
+format and respects the caller's company access.
+
 Flows in the MultiFlexi UI
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 

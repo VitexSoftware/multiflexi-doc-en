@@ -60,6 +60,7 @@ The MultiFlexi CLI provides the following main commands:
 - **credential:\***      - Credential management
 - **event-source:\***    - Manage event sources
 - **event-rule:\***      - Manage event rules
+- **flow:migrate-event-rules** - Convert job-chaining event rules to flows (dry run unless ``--apply``)
 - **artifact:\***        - Manage job artifacts
 - **encryption:\***      - Manage encryption keys
 - **queue:\***           - Job queue operations
