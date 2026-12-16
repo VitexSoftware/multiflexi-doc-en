@@ -131,6 +131,25 @@ Roles
 
 **demo**  
   Creates sample data and configurations for testing and demonstration purposes.
+  It also connects the installed AbraFlexi applications to the public server
+  ``https://demo.flexibee.eu:5434`` (company ``demo``). Applications that need
+  only AbraFlexi and Mail are activated and run daily
+  (``demo_abraflexi_interval``). Applications that need other services get the
+  AbraFlexi credential but stay inactive.
+  Applications that cannot succeed on a schedule stay inactive too, for example
+  those that need a document ID (``demo_unscheduled_app_uuids``). The role does
+  not install the legacy ``multiflexi-web`` interface, which conflicts with
+  ``multiflexi-web5``.
+
+  .. warning::
+
+     The AbraFlexi demo server is shared with everybody, and some applications
+     write to it. Do not point these variables at real data.
+
+  With ``demo_mail_sink_enabled`` (default ``true``) no e-mail leaves the host.
+  The role installs Postfix as a local-only catch-all, so every message lands in
+  ``/home/demomail/Maildir``. It also rejects outbound connections to TCP ports
+  25, 465, 587 and 2525.
 
 Modules
 ^^^^^^^
@@ -262,6 +281,26 @@ assigned.
        company: "DEMO"
        auto_credentials: true            # all requirements of the application
        # credential_requirements: [AbraFlexi]   # or only selected ones
+
+**Credential with field values**
+
+The ``fields`` option of the ``credential`` module sets the values of the
+credential fields. Secret fields cannot be read back, so a change of a secret
+value alone is applied but not reported as ``changed``.
+
+.. code-block:: yaml
+
+   - name: AbraFlexi credential
+     vitexus.multiflexi.credential:
+       state: present
+       name: demo.flexibee.eu
+       company_id: 1
+       credential_type_id: 2
+       fields:
+         ABRAFLEXI_URL: https://demo.flexibee.eu:5434
+         ABRAFLEXI_LOGIN: winstrom
+         ABRAFLEXI_PASSWORD: winstrom
+         ABRAFLEXI_COMPANY: demo
 
 Example Playbooks
 -----------------
