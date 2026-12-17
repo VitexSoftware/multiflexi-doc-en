@@ -195,6 +195,17 @@ is actually needed on that host - re-import a trimmed copy of this template cont
 ``discoveryRules``/``items``/``triggers``/``valueMaps`` import rules with ``deleteMissing: true`` to
 prune everything else back out of that copy before linking it.
 
+**Application and job monitoring template:**
+
+The ``multiflexi-zabbix`` repository also ships
+``zabbix/spojenet-multiflexi-templates.yaml``. It contains
+``SPOJENET - MULTIFLEXI-APP-TEMPLATE-DISCOVERY 2.x`` and its dependencies
+``SPOJENET - EASE-SYSTEM`` and ``SPOJENET - MULTIFLEXI-CLIENTS-SUBREG``. Import it with
+``format: "yaml"`` and set the ``{$MULTIFLEXI_BASE_URL}`` macro on each host.
+
+This template shares item keys with ``MultiFlexi by Zabbix agent``. To use both on one host, link a
+copy of the latter trimmed to credential discovery, as described above.
+
 **Zabbix Agent Configuration:**
 
 The Zabbix agent configuration and LLD scripts are now part of the dedicated `multiflexi-zabbix` package. Installation provides UserParameters at ``/etc/zabbix/zabbix_agent2.d/multiflexi.conf``:
