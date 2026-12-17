@@ -67,6 +67,37 @@ Only jobs which really ran count as attempts. A job blocked by a temporarily
 unavailable credential is deferred until the deadline without using
 ``max_attempts`` — see :doc:`topics`.
 
+.. _job-time-limit:
+
+Which Jobs Have a Time Limit
+----------------------------
+
+Only periodic work has a time limit, because its successor does the same work:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Job
+     - May be launched until
+   * - Fixed interval
+     - The Task deadline, or the window end when ``allow_late = true``
+   * - Custom cron
+     - The next cron tick (or the Task deadline, if ``deadline_offset`` sets an
+       earlier one)
+   * - Event-triggered
+     - No limit. The Task has no window end and no deadline.
+   * - Started by hand (web, CLI, API)
+     - No limit
+
+The executor checks this before it launches a job. A periodic job which missed
+its window, for example because the executor was not running, is not launched.
+It is closed with exit code ``75``, its Task becomes ``failed`` and the next
+scheduled job takes over. A grace period of 60 seconds applies.
+
+A ``deadline_offset`` which resolves to a time before the window start (for
+example ``08:00`` for a window starting at 14:00) is ignored.
+
 Cadence vs Deadline
 -------------------
 

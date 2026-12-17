@@ -94,8 +94,10 @@ The result determines whether the job runs:
 Deferred jobs wait until the credential is available again. A deferral does not
 count against ``max_attempts``, because the job never ran. The check is repeated
 after the check's TTL (at least 60 seconds); the gap then grows with the time
-already waited, up to 15 minutes. The last check happens at the Task deadline.
-Jobs without a Task are re-queued after the TTL.
+already waited, up to 15 minutes. A periodic job is checked for the last time at
+the end of its time limit (see :ref:`job-time-limit`). Event-triggered and
+manually started jobs have no time limit and wait until the credential is
+available.
 
 ``misconfigured`` jobs are never retried — administrator action is required.
 
@@ -104,7 +106,7 @@ Zabbix (when ``ZABBIX_SERVER`` is set), and OpenTelemetry (when ``OTEL_ENABLED``
 is set). Blocked jobs appear in the job list with exit code **75** (POSIX
 ``EX_TEMPFAIL``) and an orange ``job-credential-blocked`` row class.
 
-A job blocked this way and *not* re-queued (the Task deadline passed, or a
+A job blocked this way and *not* re-queued (its time limit passed, or a
 ``misconfigured`` result) still has its Job row closed out — exit code,
 begin, and end are recorded even though the underlying command never ran.
 This matters for periodic RunTemplates: the scheduler's self-healing check
@@ -117,9 +119,11 @@ Re-running a Blocked Job
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
 The company page and the job page of the web interface show why a job is
-blocked. A job given up with exit code ``75`` offers a **Re-run** button. The job
-keeps its original environment, so an event-triggered job runs with the values
-of the event which created it. Fix the credential or the service first.
+blocked. An event-triggered or manually started job given up with exit code
+``75`` offers a **Re-run** button. The job keeps its original environment, so an
+event-triggered job runs with the values of the event which created it. Fix the
+credential or the service first. Periodic jobs offer no button: the next
+scheduled job does their work.
 
 Relationship Diagram
 --------------------
