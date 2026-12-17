@@ -38,6 +38,11 @@ Timezone
   timezone your schedules are defined in — an undetected mismatch shows scheduled
   times and countdowns offset by the difference from UTC.
 
+  The scheduler, executor, CLI and web application must all use the same value.
+  A process working in a different timezone treats queued jobs as due too early
+  or too late. The scheduler and executor read the variable from
+  ``/etc/multiflexi/multiflexi.env``; restart both services after changing it.
+
 Kubernetes Executor
 ~~~~~~~~~~~~~~~~~~~
 
