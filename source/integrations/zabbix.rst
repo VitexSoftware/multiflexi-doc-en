@@ -968,3 +968,17 @@ really runs at half the configured cadence. The usual cause is a **delay** (``ru
 ``delay``) that is not shorter than the cron period, for example ``*/15 * * * *`` with ``delay=2460``:
 jobs started at :11 and :41 instead of every 15 minutes. Newer scheduler releases reduce the delay
 modulo the period automatically; on older versions set the delay below the period yourself.
+
+"The interval has not been set" on Manual and Event-Driven RunTemplates
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+RunTemplates that run manually or from an event rule have the interval ``disabled``, so their
+``interval_seconds`` is ``0``. This is expected. The trigger prototype must skip them:
+
+.. code-block:: text
+
+    last(/TEMPLATE/job-[{#COMPANY_CODE}-{#APP_CODE}-{#RUNTEMPLATE}-interval_seconds])<=0
+    and "{#INTERVAL}"<>"disabled"
+
+Replace ``TEMPLATE`` with the name of your template. If your template lacks the second condition,
+add it to the trigger prototype. The problems clear after the next low-level discovery.
