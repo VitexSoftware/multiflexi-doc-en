@@ -96,7 +96,9 @@ failure in one duty does not abort the rest.
      - **LogPruning**
      - Keeps the ``log`` table below ``MULTIFLEXI_HOUSEKEEPER_LOG_KEEP`` rows by
        deleting the oldest entries. Runs after all other duties so their log
-       messages survive the prune.
+       messages survive the prune. The internal log serves only to trace and
+       solve everyday operational problems. If you need to keep logs longer,
+       send them to Graylog or a similar dedicated log system.
    * - 7
      - **RuntemplateCounterRecalc**
      - Recalculates ``successfull_jobs_count`` and ``failed_jobs_count`` on all
