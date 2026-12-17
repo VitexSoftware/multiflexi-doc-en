@@ -63,6 +63,10 @@ State Machine
    │           ──► failed             (budget exhausted or window expired)
    └─► missed                         (window_end reached, zero attempts)
 
+Only jobs which really ran count as attempts. A job blocked by a temporarily
+unavailable credential is deferred until the deadline without using
+``max_attempts`` — see :doc:`topics`.
+
 Cadence vs Deadline
 -------------------
 

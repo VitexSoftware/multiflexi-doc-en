@@ -91,7 +91,12 @@ The result determines whether the job runs:
      - Blocked (no retry)
      - Permanent fault: bad token, unreadable certificate, missing field
 
-Deferred jobs are re-queued after the check's TTL (seconds) expires.
+Deferred jobs wait until the credential is available again. A deferral does not
+count against ``max_attempts``, because the job never ran. The check is repeated
+after the check's TTL (at least 60 seconds); the gap then grows with the time
+already waited, up to 15 minutes. The last check happens at the Task deadline.
+Jobs without a Task are re-queued after the TTL.
+
 ``misconfigured`` jobs are never retried — administrator action is required.
 
 All non-``available`` / non-``unknown`` results are reported to the SQL log,
@@ -99,14 +104,22 @@ Zabbix (when ``ZABBIX_SERVER`` is set), and OpenTelemetry (when ``OTEL_ENABLED``
 is set). Blocked jobs appear in the job list with exit code **75** (POSIX
 ``EX_TEMPFAIL``) and an orange ``job-credential-blocked`` row class.
 
-A job blocked this way and *not* re-queued for retry (retry budget exhausted,
-or a ``misconfigured`` result) still has its Job row closed out — exit code,
+A job blocked this way and *not* re-queued (the Task deadline passed, or a
+``misconfigured`` result) still has its Job row closed out — exit code,
 begin, and end are recorded even though the underlying command never ran.
 This matters for periodic RunTemplates: the scheduler's self-healing check
 only resets a stuck ``next_schedule`` when it finds no pending (``exitcode
 IS NULL``) job for that slot, so a blocked job that never closes its row
 would silently drop the RunTemplate out of its daily/periodic schedule
 until someone intervenes manually.
+
+Re-running a Blocked Job
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+The company page and the job page of the web interface show why a job is
+blocked. A job given up with exit code ``75`` offers a **Re-run** button. The job
+keeps its original environment, so an event-triggered job runs with the values
+of the event which created it. Fix the credential or the service first.
 
 Relationship Diagram
 --------------------
