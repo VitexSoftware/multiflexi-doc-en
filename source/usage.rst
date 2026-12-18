@@ -35,7 +35,7 @@ Upon login, the dashboard presents:
 - **Recent Jobs**: Status of recently executed tasks.
 - **Upcoming Schedule**: Timeline of planned executions.
 - **Job History Graph**: A spiral of recent jobs, one pixel per job. It is a
-  timeline running outwards: the oldest job shown is in the centre and the
+  timeline running outwards: the oldest job shown is in the center and the
   newest, brightest one at the outer end. Going back in time, jobs blend more
   and more into the background, so the past recedes into the distance like a
   tunnel, and as new jobs arrive the oldest drop out in the middle (green = success, red = failure,

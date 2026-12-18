@@ -86,7 +86,7 @@ Design-only RunTemplate nodes
 -----------------------------
 
 ``multiflexi-runtemplate`` defaults to **Design only**: it does not call
-``POST /job/``. Uncheck Design only only for ad-hoc Inject → schedule from
+``POST /job/``. Uncheck **Design only** for ad-hoc Inject → schedule from
 Node-RED.
 
 API
@@ -108,7 +108,7 @@ GET     ``/nodered/catalog.{suffix}`` — companies, RunTemplates with the data 
 
 Manual sync from the editor: ``POST /multiflexi/flow/sync`` (Node-RED admin).
 
-Editor behaviour
+Editor behavior
 ~~~~~~~~~~~~~~~~
 
 * Deploy syncs every tab that holds MultiFlexi nodes. A tab that was deleted, or
@@ -167,7 +167,7 @@ without Node-RED:
   see, with the state of the newest run. Administrators see all flows; other
   users see flows of their companies.
 * **Flow detail** (``flow.php?id=N``) shows a read-only graph, the recent runs
-  and the steps of the selected run. Nodes are coloured by step status. You can
+  and the steps of the selected run. Nodes are colored by step status. You can
   enable or disable the flow, start a run (**Run now**) and cancel a running
   run. The graph is drawn from the node coordinates stored on Deploy.
 * **Job detail** shows "Started by flow …", "Received data from job #N" and
