@@ -110,3 +110,9 @@ so the tenant-aware class is the one that runs.
 
 Event Tasks are started by the eventor in a second step after the changes are expanded.
 Check them with ``multiflexi-cli task:list``; an open Task is started on the next cycle.
+
+An event Task is an obligation without a successor window, so it is retried
+until it is fulfilled: its retry gap is clamped to 60–900 seconds and the
+``max_attempts`` budget of periodic Tasks does not end it. A Task that is
+``failed`` or ``dead`` can be re-opened with ``multiflexi-cli task:retry --id=N``;
+re-delivering the same event re-opens it as well.

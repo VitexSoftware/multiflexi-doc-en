@@ -371,7 +371,7 @@ Inspect tasks — the per-interval scheduling obligations produced by RunTemplat
 represents one scheduling window and is fulfilled when a job succeeds within that window.
 
 Options:
-  --id               Task ID (``task:get`` only)
+  --id               Task ID (``task:get`` and ``task:retry``)
   --runtemplate_id   Filter by RunTemplate ID (``task:list`` only)
   --state            Filter by state: ``open``, ``running``, ``fulfilled``, ``fulfilled_late``, ``failed``, ``missed``
   --with-jobs        Include job attempts in output (``task:get`` only)
@@ -392,6 +392,7 @@ Examples:
     multiflexi-cli task:get --id=42
     multiflexi-cli task:get --id=42 --with-jobs
     multiflexi-cli task:get --id=42 --format=json
+    multiflexi-cli task:retry --id=42
     multiflexi-cli task:status
     multiflexi-cli task:status --format=json
 

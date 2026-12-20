@@ -211,6 +211,20 @@ Get a single task with its job history::
    multiflexi-cli task:get --id=42
    multiflexi-cli task:get --id=42 --format=json
 
+task:retry
+~~~~~~~~~~
+
+Re-open a terminal task (``failed`` or ``dead``) and make it due now. An event
+task is dispatched again by the eventor on its next cycle; use it after the
+service a task depends on is available again::
+
+   multiflexi-cli task:retry --id=42
+
+Event tasks are an obligation without a successor window, so they are retried
+until they are fulfilled. Their retry gap is clamped to 60–900 seconds; a
+task that keeps failing stays retried with the maximum gap. Disable its
+RunTemplate to stop it.
+
 See Also
 --------
 
