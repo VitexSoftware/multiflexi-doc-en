@@ -263,13 +263,15 @@ The credential prototype data is stored across four tables:
 CLI Commands
 ------------
 
-**Sync** credential prototype JSON files from installed packages into the database:
+**Sync** the credential prototype classes of installed packages into the database:
 
 .. code-block:: bash
 
-    sudo multiflexi credential-prototype:sync
+    sudo multiflexi-cli credential-prototype:sync
 
-This scans all ``*.credprototype.json`` files from installed package paths (``/usr/lib/*/multiflexi/``) and imports or updates them in the database. Run it after installing or upgrading packages that ship credential prototype definitions.
+This registers every ``MultiFlexi\CredentialProtoType`` class together with its provided fields. Run it after installing or upgrading packages that ship a prototype.
+
+Sync is idempotent. It writes and reports ``Updated prototype`` only when the name, description, logo or fields of a prototype differ from the database. Other prototypes count as ``unchanged``. Add ``-v`` to list them, or ``--format=json`` for machine-readable counters (``processed``, ``created``, ``updated``, ``unchanged``, ``errors``, ``skipped``).
 
 **List** all registered credential prototypes:
 
