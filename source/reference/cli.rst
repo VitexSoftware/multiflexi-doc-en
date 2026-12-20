@@ -300,7 +300,8 @@ Options:
   --customer     Customer
   --enabled      Enabled (true/false)
   --settings     Settings
-  --logo         Logo
+  --logo         Logo: image file path (stored as data URI), data:image/...;base64 URI
+                 or http(s) URL. Empty string clears the logo; anything else is rejected.
   --ic           IC
   --DatCreate    Created date (date-time)
   --DatUpdate    Updated date (date-time)
