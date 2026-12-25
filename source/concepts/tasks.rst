@@ -220,10 +220,17 @@ service a task depends on is available again::
 
    multiflexi-cli task:retry --id=42
 
-Event tasks are an obligation without a successor window, so they are retried
-until they are fulfilled. Their retry gap is clamped to 60–900 seconds; a
-task that keeps failing stays retried with the maximum gap. Disable its
-RunTemplate to stop it.
+Event tasks are an obligation without a successor window, so they get a much
+bigger retry budget than periodic tasks: 30 failed attempts, or
+``max_attempts`` of the RunTemplate when it is higher. The gap doubles from
+60 seconds to 1 hour, which covers an outage of about one day. A task that
+still fails is then marked ``dead``. ``task:retry`` or a redelivery of the
+same event gives such a task one more attempt.
+
+A job blocked before it ran (credential unavailable) does not count as an
+attempt. The task stays ``open`` and is dispatched again with a gap growing
+from 60 seconds to 15 minutes. This has no limit; disable the RunTemplate to
+stop it.
 
 See Also
 --------
